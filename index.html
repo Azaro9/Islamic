@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISLAMIC TV 4K</title>
 <style>
-:root{--accent:#f5c542;--bg1:#0a1a4a;--bg2:#050c26;--fs:1}
+:root{--ui:.8;--fit:1;--accent:#f5c542;--bg1:#0a1a4a;--bg2:#050c26;--fs:1}
 *{box-sizing:border-box;margin:0;padding:0}
-html{font-size:calc(min(100vw / 192, 100vh / 108) * var(--fs));background:#050c26}
+html{font-size:calc(min(100vw / 192, 100vh / 108) * var(--fs) * var(--ui) * var(--fit));background:#050c26}
 body{font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden;width:100vw;height:100vh;background:radial-gradient(ellipse at 80% 0%,var(--bg1),var(--bg2) 70%)}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .moon{position:fixed;top:1.5rem;left:46%;width:9rem;height:9rem;z-index:0;opacity:.9;pointer-events:none}
@@ -145,7 +145,7 @@ const BGS=[["ليلي أزرق",["#0a1a4a","#050c26"]],["أخضر داكن",["#0
 const METHODS=[["الهيئة المصرية العامة للمساحة",5],["رابطة العالم الإسلامي",3],["أم القرى (مكة)",4],["جامعة العلوم الإسلامية بكراتشي",1]];
 const SECTIONS=[["quran","القرآن الكريم","book","c0"],["baqara","سورة البقرة","mosque","c1"],["kahf","سورة الكهف","mount","c2"],["adhkar","أذكار الصباح والمساء","sun","c3"],["daily","الأذكار اليومية","hands","c4"],["ruqya","الرقية الشرعية","shield","c5"],["hadith","الأحاديث النبوية","scroll","c1"],["stories","قصص الأنبياء","moon","c2"],["radio","إذاعة القرآن الكريم","radio","c0"],["times","مواقيت الصلاة","clock","c3"],["tasbih","المسبحة الإلكترونية","beads","c4"]];
 const DEF_MSGS=["سبحان الله وبحمده، سبحان الله العظيم","أستغفر الله العظيم وأتوب إليه","لا حول ولا قوة إلا بالله","اللهم صلِّ وسلِّم على نبينا محمد","لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير","سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر"];
-const DEF={name:"",city:"أسوان",color:0,bg:0,font:100,h24:false,secs:true,hidden:[],msgs:DEF_MSGS.join("\n"),method:0,sound:true,vol:80,fx:true,athan:true,pin:"1234",tasbih:0,tTarget:33};
+const DEF={name:"",city:"أسوان",color:0,bg:0,font:100,h24:false,secs:true,hidden:[],msgs:DEF_MSGS.join("\n"),method:0,sound:true,vol:80,fx:true,athan:true,pin:"1234",tasbih:0,tTarget:33,ui:80};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem("itv.settings")||"{}"))}catch(e){}
 function save(){try{localStorage.setItem("itv.settings",JSON.stringify(S))}catch(e){}}
@@ -153,11 +153,20 @@ function applyTheme(){
   const r=document.documentElement.style;
   r.setProperty("--accent",COLORS[S.color][1]);
   r.setProperty("--bg1",BGS[S.bg][1][0]);r.setProperty("--bg2",BGS[S.bg][1][1]);
-  r.setProperty("--fs",S.font/100);
+  r.setProperty("--fs",S.font/100);r.setProperty("--ui",(S.ui||80)/100);
   document.body.classList.toggle("noff",!S.fx);
   $("#stars").style.display=S.fx?"block":"none";
 }
 
+function fit(){
+  if(typeof cur!=="function"||cur()!=="home")return;
+  const r=document.documentElement.style,h=$("#home"),g=$("#grid");
+  r.setProperty("--fit",1);let f=1,n=0;
+  const bad=()=>{const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10;return g.getBoundingClientRect().height<(g.children.length>6?26:13)*rem||h.scrollHeight>h.clientHeight+2||h.scrollWidth>h.clientWidth+2||[...g.children].some(c=>c.scrollHeight>c.clientHeight+2)};
+  while(bad()&&f>.3&&n++<40){f-=.03;r.setProperty("--fit",f.toFixed(2))}
+}
+addEventListener("resize",()=>fit());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit());
 /* ================= net ================= */
 async function getJSON(url,ms=12000){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
@@ -191,7 +200,7 @@ async function loadPrayer(){
     const a=await get(n);const b=await get(addDay(n,1));
     P.today=a;P.tomorrow=b;P.hijri=a.date.hijri;P.err=false;
   }catch(e){P.err=true}
-  renderStrip();renderDates();
+  renderStrip();renderDates();setTimeout(fit,50);
 }
 function tmin(s){const m=/(\d{1,2}):(\d{2})/.exec(s||"");return m?(+m[1])*60+(+m[2]):null}
 function nextPrayer(){
@@ -299,7 +308,7 @@ function back(){
 }
 const viewArgs={};
 function showHome(){
-  $("#home").classList.add("on");$("#v").classList.remove("on");$("#gear").style.display="";
+  $("#home").classList.add("on");$("#v").classList.remove("on");$("#gear").style.display="";setTimeout(fit,0);
   focusFirst(".card");
   if(homeFocusIdx>=0){const c=[...document.querySelectorAll("#grid .card")][homeFocusIdx];if(c)setFocus(c)}
 }
@@ -313,6 +322,7 @@ document.addEventListener("keydown",ev=>{
     if(k==="ArrowUp"||k==="ArrowDown"){if(ev.target.tagName!=="TEXTAREA"){ev.preventDefault();ev.target.blur();move(k==="ArrowUp"?"U":"D")}}
     return}
   if(isBack){ev.preventDefault();back();return}
+  if((k==="ArrowLeft"||k==="ArrowRight")&&FC&&FC._adj){ev.preventDefault();FC._adj(k==="ArrowRight"?1:-1);return}
   if(k==="ArrowLeft"){ev.preventDefault();move("L")}
   else if(k==="ArrowRight"){ev.preventDefault();move("R")}
   else if(k==="ArrowUp"){ev.preventDefault();if(!scrollKey(-1))move("U")}
@@ -515,6 +525,8 @@ VIEWS.settings=()=>{
     i.oninput=()=>{S[key]=i.value;save();rotateMsg_();renderGreet()};r.appendChild(i);box.appendChild(r)};
   text("الاسم","name");
   cyc("المدينة",()=>S.city,()=>{const k=Object.keys(CITIES);S.city=k[(k.indexOf(S.city)+1)%k.length];dirty.city=1});
+  const ur=cyc("حجم الواجهة",()=>S.ui+"٪",()=>S.ui=S.ui>=120?60:S.ui+5);
+  ur._adj=d=>{S.ui=Math.min(120,Math.max(60,S.ui+d*5));save();applyTheme();ur.innerHTML=`<span>حجم الواجهة</span><span class="v">‹ ${S.ui}٪ ›</span>`;};
   cyc("لون التمييز",()=>COLORS[S.color][0],()=>S.color=(S.color+1)%COLORS.length);
   cyc("الخلفية",()=>BGS[S.bg][0],()=>S.bg=(S.bg+1)%BGS.length);
   cyc("حجم الخط",()=>S.font+"٪",()=>S.font=S.font>=140?80:S.font+10);
@@ -532,7 +544,7 @@ VIEWS.settings=()=>{
   focusFirst(".sets .f");
 };
 const dirty={};
-function afterSet(){
+function afterSet(){setTimeout(fit,0);
   if(dirty.grid){buildGrid();dirty.grid=0}
   if(dirty.city){dirty.city=0;P={today:null,tomorrow:null,hijri:null,err:false};loadPrayer();loadWeather()}
   renderStrip();renderDates();renderGreet();tick();
@@ -557,7 +569,7 @@ $("#gear").innerHTML=svg("gear");$("#gear").onclick=()=>{homeFocusIdx=-1;go("pin
 
 /* init */
 applyTheme();buildGrid();renderGreet();renderDates();renderStrip();tick();rotateMsg();
-setInterval(tick,1000);setInterval(rotateMsg,12000);setInterval(loadWeather,15*60*1000);setInterval(()=>{if(cur()==="home")renderDates()},60000);
+setInterval(fit,8000);setInterval(tick,1000);setInterval(rotateMsg,12000);setInterval(loadWeather,15*60*1000);setInterval(()=>{if(cur()==="home")renderDates()},60000);
 loadPrayer();loadWeather();
 showHome();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadPrayer();loadWeather()}});
