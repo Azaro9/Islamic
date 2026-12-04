@@ -7,28 +7,28 @@
 <style>
 :root{--accent:#f5c542;--bg1:#0a1a4a;--bg2:#050c26;--fs:1}
 *{box-sizing:border-box;margin:0;padding:0}
-html{font-size:calc(100vw / 192 * var(--fs));background:#050c26}
+html{font-size:calc(min(100vw / 192, 100vh / 108) * var(--fs));background:#050c26}
 body{font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden;width:100vw;height:100vh;background:radial-gradient(ellipse at 80% 0%,var(--bg1),var(--bg2) 70%)}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .moon{position:fixed;top:1.5rem;left:46%;width:9rem;height:9rem;z-index:0;opacity:.9;pointer-events:none}
 body.nofx #stars{display:none}
-.view{position:fixed;inset:0;z-index:1;padding:3rem 5rem;display:none;overflow:hidden}
+.view{position:fixed;inset:0;z-index:1;padding:2rem 4rem;display:none;overflow:hidden}
 .view.on{display:block}
 .f{outline:none;transition:transform .12s,box-shadow .12s}
 .f.focus{outline:.5rem solid #fff;outline-offset:.3rem;box-shadow:0 0 0 .9rem var(--accent),0 0 5rem var(--accent);transform:scale(1.06);position:relative;z-index:5}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 /* home */
-#home{display:none;flex-direction:column;gap:1.6rem}
+#home{display:none;flex-direction:column;gap:1.2rem}
 #home.on{display:flex}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem;height:35rem;flex:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem;flex:none;align-items:center}
 .clockbox{flex:1}
 .title{font-size:2.6rem;color:var(--accent);letter-spacing:.3rem;font-weight:700}
 .greet{font-size:2.4rem;opacity:.9;margin-top:.4rem;min-height:3rem}
-.clock{font-size:15rem;font-weight:800;line-height:1;margin-top:.6rem;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.clock{font-size:13rem;font-weight:800;line-height:1;margin-top:.6rem;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 .clock small{font-size:5rem;opacity:.7;margin-inline-start:1rem}
 .dates{font-size:3.2rem;margin-top:.8rem;line-height:1.35}
 .dates b{color:var(--accent)}
-.side{width:62rem;display:flex;flex-direction:column;gap:1.2rem;margin-top:5.5rem}
+.side{width:62rem;display:flex;flex-direction:column;gap:1.2rem;margin-top:0}
 .panel{background:rgba(255,255,255,.1);border:.15rem solid rgba(255,255,255,.18);border-radius:2rem;padding:1rem 2.2rem}
 .next .lbl{font-size:2.4rem;opacity:.85}
 .next .row{display:flex;justify-content:space-between;align-items:center}.next .nm{font-size:4.6rem;font-weight:800;color:var(--accent)}
@@ -43,8 +43,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 .pt .n{font-size:2.5rem;opacity:.9}.pt .t{font-size:3.8rem;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
 .pt.nx{background:var(--accent);color:#1a1a1a;border-color:#fff}
 .msg{flex:none;font-size:3.2rem;text-align:center;color:#ffe9a8;min-height:5rem;display:flex;align-items:center;justify-content:center;transition:opacity .6s;padding:0 4rem}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4rem;flex:1}
-.card{border-radius:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;font-size:2.9rem;font-weight:700;text-align:center;padding:1rem;color:#fff;min-height:12.5rem;border:.2rem solid rgba(255,255,255,.25)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:1.4rem;flex:1;min-height:0}
+.card{border-radius:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;font-size:2.9rem;font-weight:700;text-align:center;padding:1rem;color:#fff;min-height:0;border:.2rem solid rgba(255,255,255,.25)}
 .card .i{width:5.6rem;height:5.6rem}
 .c0{background:linear-gradient(135deg,#0f9d58,#0b6b3b)}.c1{background:linear-gradient(135deg,#1e88e5,#0d47a1)}.c2{background:linear-gradient(135deg,#8e24aa,#4a148c)}.c3{background:linear-gradient(135deg,#ef6c00,#bf360c)}.c4{background:linear-gradient(135deg,#00acc1,#006064)}.c5{background:linear-gradient(135deg,#d81b60,#880e4f)}
 /* subviews */
